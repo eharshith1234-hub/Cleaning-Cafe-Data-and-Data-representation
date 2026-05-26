@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Cafe Analytics Dashboard</title>
+
+    <!-- Bootstrap -->
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- Chart.js -->
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Icons -->
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- CSS -->
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+
+<nav class="navbar navbar-expand-lg navbar-dark shadow-lg">
+
+    <div class="container-fluid">
+
+        <a class="navbar-brand fw-bold fs-3" href="#">
+            ☕ Smart Cafe Dashboard
+        </a>
+
+    </div>
+
+</nav>
+
+<!-- MAIN CONTAINER -->
+
+<div class="container-fluid p-4">
+
+    <!-- TITLE -->
+
+    <h1 class="dashboard-title text-center mb-5">
+
+        Business Analytics Dashboard
+
+    </h1>
+
+    <!-- KPI CARDS -->
+
+    <div class="row g-4 mb-4">
+
+        <!-- TOTAL REVENUE -->
+
+        <div class="col-md-3">
+
+            <div class="card dashboard-card revenue-card shadow-lg">
+
+                <div class="card-body text-center">
+
+                    <i class="fa-solid fa-money-bill-wave icon"></i>
+
+                    <h5>Total Revenue</h5>
+
+                    <h2>₹ {{ total_revenue }}</h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- AVG ORDER -->
+
+        <div class="col-md-3">
+
+            <div class="card dashboard-card avg-card shadow-lg">
+
+                <div class="card-body text-center">
+
+                    <i class="fa-solid fa-cart-shopping icon"></i>
+
+                    <h5>Average Order</h5>
+
+                    <h2>₹ {{ avg_order }}</h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- MOST SOLD -->
+
+        <div class="col-md-3">
+
+            <div class="card dashboard-card item-card shadow-lg">
+
+                <div class="card-body text-center">
+
+                    <i class="fa-solid fa-mug-hot icon"></i>
+
+                    <h5>Most Sold Item</h5>
+
+                    <h2>{{ most_sold_item }}</h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- PEAK HOUR -->
+
+        <div class="col-md-3">
+
+            <div class="card dashboard-card peak-card shadow-lg">
+
+                <div class="card-body text-center">
+
+                    <i class="fa-solid fa-clock icon"></i>
+
+                    <h5>Peak Hour</h5>
+
+                    <h2>{{ peak_hour }}:00</h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- INSIGHT -->
+
+    <div class="alert alert-info insight-box shadow-lg">
+
+        <h5 class="text-center">
+
+            {{ insight }}
+
+        </h5>
+
+    </div>
+
+    <!-- CHART SECTION -->
+
+    <div class="row g-4">
+
+        <!-- ITEM SALES -->
+
+        <div class="col-lg-6">
+
+            <div class="card chart-card shadow-lg">
+
+                <div class="card-body">
+
+                    <h4 class="text-center mb-3">
+
+                        Item Sales Analysis
+
+                    </h4>
+
+                    <canvas id="itemChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- PAYMENT -->
+
+        <div class="col-lg-6">
+
+            <div class="card chart-card shadow-lg">
+
+                <div class="card-body">
+
+                    <h4 class="text-center mb-3">
+
+                        Payment Method Usage
+
+                    </h4>
+
+                    <canvas id="paymentChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- MONTH -->
+
+        <div class="col-lg-6">
+
+            <div class="card chart-card shadow-lg">
+
+                <div class="card-body">
+
+                    <h4 class="text-center mb-3">
+
+                        Revenue By Month
+
+                    </h4>
+
+                    <canvas id="monthChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- HOUR -->
+
+        <div class="col-lg-6">
+
+            <div class="card chart-card shadow-lg">
+
+                <div class="card-body">
+
+                    <h4 class="text-center mb-3">
+
+                        Peak Hours Analysis
+
+                    </h4>
+
+                    <canvas id="hourChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- DAILY -->
+
+        <div class="col-lg-12">
+
+            <div class="card chart-card shadow-lg">
+
+                <div class="card-body">
+
+                    <h4 class="text-center mb-3">
+
+                        Daily Revenue Trend
+
+                    </h4>
+
+                    <canvas id="dailyChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+const itemLabels = {{ item_labels | tojson }};
+const itemValues = {{ item_values | tojson }};
+
+const paymentLabels = {{ payment_labels | tojson }};
+const paymentValues = {{ payment_values | tojson }};
+
+const monthLabels = {{ month_labels | tojson }};
+const monthValues = {{ month_values | tojson }};
+
+const hourLabels = {{ hour_labels | tojson }};
+const hourValues = {{ hour_values | tojson }};
+
+const dailyLabels = {{ daily_labels | tojson }};
+const dailyValues = {{ daily_values | tojson }};
+
+
+// ITEM SALES CHART
+
+new Chart(document.getElementById('itemChart'), {
+
+    type: 'bar',
+
+    data: {
+
+        labels: itemLabels,
+
+        datasets: [{
+
+            label: 'Items Sold',
+
+            data: itemValues,
+
+            backgroundColor: [
+                '#ff6384',
+                '#36a2eb',
+                '#ffce56',
+                '#4bc0c0',
+                '#9966ff',
+                '#ff9f40',
+                '#28a745'
+            ],
+
+            borderRadius: 10,
+
+            borderWidth: 1
+
+        }]
+
+    },
+
+    options: {
+
+        responsive: true,
+
+        plugins: {
+
+            legend: {
+
+                display: false
+
+            }
+
+        }
+
+    }
+
+});
+
+
+// PAYMENT CHART
+
+new Chart(document.getElementById('paymentChart'), {
+
+    type: 'doughnut',
+
+    data: {
+
+        labels: paymentLabels,
+
+        datasets: [{
+
+            data: paymentValues,
+
+            backgroundColor: [
+                '#36a2eb',
+                '#ff6384',
+                '#4bc0c0',
+                '#ffce56'
+            ]
+
+        }]
+
+    }
+
+});
+
+
+// MONTH CHART
+
+new Chart(document.getElementById('monthChart'), {
+
+    type: 'pie',
+
+    data: {
+
+        labels: monthLabels,
+
+        datasets: [{
+
+            data: monthValues,
+
+            backgroundColor: [
+                '#ff6384',
+                '#36a2eb',
+                '#ffce56',
+                '#4bc0c0',
+                '#9966ff',
+                '#ff9f40',
+                '#28a745'
+            ]
+
+        }]
+
+    }
+
+});
+
+
+// HOUR CHART
+
+new Chart(document.getElementById('hourChart'), {
+
+    type: 'line',
+
+    data: {
+
+        labels: hourLabels,
+
+        datasets: [{
+
+            label: 'Revenue',
+
+            data: hourValues,
+
+            borderColor: '#36a2eb',
+
+            backgroundColor: '#36a2eb',
+
+            fill: false,
+
+            tension: 0.4
+
+        }]
+
+    }
+
+});
+
+
+// DAILY REVENUE CHART
+
+new Chart(document.getElementById('dailyChart'), {
+
+    type: 'line',
+
+    data: {
+
+        labels: dailyLabels,
+
+        datasets: [{
+
+            label: 'Daily Revenue',
+
+            data: dailyValues,
+
+            borderColor: '#28a745',
+
+            backgroundColor: '#28a745',
+
+            fill: false,
+
+            tension: 0.4
+
+        }]
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
